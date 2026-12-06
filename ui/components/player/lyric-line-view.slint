@@ -8,13 +8,19 @@ export component LyricLineView inherits Rectangle {
     in property <bool> is-active;
     in property <bool> is-past;
     in property <bool> right-to-left;
+    in property <bool> expanded: false;
 
     callback activated(int);
     callback became-active(length);
 
     preferred-height: root.is-gap
         ? Theme.control-xl
-        : Math.max(Theme.control-xl, lyric-label.preferred-height + 2 * Theme.spacing-sm);
+        : Math.max(Theme.control-xl, lyric-label.preferred-height + 2 * (root.expanded ? Theme.spacing-md : Theme.spacing-sm));
+    background: root.is-active
+        ? Theme.selected-bg-dim
+        : (touch.has-hover && !root.is-gap ? Theme.hover-bg.with-alpha(0.6) : transparent);
+    border-radius: Theme.radius-l;
+    animate background { duration: Theme.duration-normal; }
 
     changed is-active => { root.report-geometry(); }
     changed y => { root.report-geometry(); }
@@ -47,18 +53,26 @@ export component LyricLineView inherits Rectangle {
     }
 
     lyric-label := Text {
-        x: Theme.spacing-lg;
-        width: parent.width - 2 * Theme.spacing-lg;
+        x: root.expanded ? (parent.width - self.width) / 2 : Theme.spacing-lg;
+        width: root.expanded
+            ? Math.min(parent.width - 2 * Theme.spacing-xl, 1200px)
+            : parent.width - 2 * Theme.spacing-lg;
         height: 100%;
         visible: !root.is-gap;
         text: root.lyric-text;
-        font-size: Theme.section-size;
+        font-size: root.expanded
+            ? Math.min(56px, Math.max(30px, parent.width / 26)) * (root.is-active ? 1 : 0.84)
+            : Theme.section-size;
+        font-weight: root.is-active ? Theme.font-weight-bold : Theme.font-weight-semibold;
         color: root.is-active || touch.has-hover ? Theme.text-primary
             : root.is-past ? Theme.text-secondary
             : Theme.text-tertiary;
         wrap: word-wrap;
-        overflow: elide;
-        horizontal-alignment: root.right-to-left ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+        overflow: root.expanded ? TextOverflow.clip : TextOverflow.elide;
+        horizontal-alignment: root.expanded ? TextHorizontalAlignment.center
+            : (root.right-to-left ? TextHorizontalAlignment.right : TextHorizontalAlignment.left);
         vertical-alignment: center;
+        animate font-size { duration: Theme.duration-normal; easing: ease-out; }
+        animate color { duration: Theme.duration-normal; }
     }
 }

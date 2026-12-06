@@ -18,6 +18,7 @@ import { SideIconButton } from "side-icon-button.slint";
 import { CollectionItemMenu } from "../media/collection-item-menu.slint";
 
 export component Sidebar inherits Rectangle {
+    in property <bool> compact-layout: false;
     callback activate-section(SidebarSection);
     callback activate-playlist(string);
     callback activate-folder(string);
@@ -42,7 +43,7 @@ export component Sidebar inherits Rectangle {
     out property <length> create-anchor-y: create-button.absolute-position.y;
     out property <length> rail-edge-x: self.absolute-position.x + self.width;
 
-    private property <bool> collapsed: SidebarState.user-collapsed;
+    private property <bool> collapsed: root.compact-layout || SidebarState.user-collapsed;
     private property <int> collection-count: Library.folders.length + Library.playlists.length;
     private property <MediaCardRef> menu-target;
     private property <length> menu-x: 0px;

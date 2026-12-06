@@ -190,10 +190,10 @@ export component AppWindow inherits Window {
     default-font-family: Theme.font-primary;
     default-font-weight: Theme.font-weight-body;
 
-    preferred-width: 800px;
-    preferred-height: 800px;
-    min-width: 760px;
-    min-height: 300px;
+    preferred-width: 960px;
+    preferred-height: 720px;
+    min-width: 640px;
+    min-height: 360px;
 
     private property <[SortOption]> album-sort-options: [
         { field: CollectionSort.date-added, label: @tr("Date added") },
@@ -251,7 +251,10 @@ export component AppWindow inherits Window {
         ? 0px
         : dock.height + 2 * root.dock-margin;
     private property <bool> lyrics-shown: Lyrics.visible && !Player.is-video;
-    private property <length> sidebar-eff: SidebarState.user-collapsed ? Theme.sidebar-compact-width : Theme.sidebar-width;
+    private property <bool> compact-layout: root.width < 900px;
+    private property <length> sidebar-eff: root.compact-layout || SidebarState.user-collapsed
+        ? Theme.sidebar-compact-width
+        : Theme.sidebar-width;
     // Resize-driven lyrics mode flips must land at their final geometry on the
     // same frame; the spring transition is for discrete open/close only.
     private property <bool> live-resize: false;
@@ -290,6 +293,9 @@ export component AppWindow inherits Window {
             return;
         }
         Lyrics.visible = !Lyrics.visible;
+        if !Lyrics.visible {
+            Lyrics.fullscreen = false;
+        }
         Lyrics.toggled();
         self.update-lyrics-mode(false);
     }
@@ -351,6 +357,8 @@ export component AppWindow inherits Window {
                     x: 0;
                     y: 0;
                     height: 100%;
+                    compact-layout: root.compact-layout;
+                    visible: !Lyrics.fullscreen;
 
                     activate-section(section) => {
                         library-menu.dismiss();
@@ -386,7 +394,7 @@ export component AppWindow inherits Window {
                     y: 0;
                     height: 100%;
                     width: shell-row.width - sidebar.width;
-                    visible: !root.lyrics-shown || lyrics-panel.x > sidebar.width;
+                    visible: !Lyrics.fullscreen && (!root.lyrics-shown || lyrics-panel.x > sidebar.width);
                     background: Theme.page-bg;
                     border-top-left-radius: Theme.radius-xl;
                     clip: true;
@@ -621,7 +629,7 @@ export component AppWindow inherits Window {
                     x: lyrics-panel.x;
                     width: lyrics-panel.width;
                     background: Theme.page-bg;
-                    visible: root.lyrics-shown && LyricsMode.docked;
+                    visible: root.lyrics-shown && LyricsMode.docked && !Lyrics.fullscreen;
                 }
 
                 lyrics-panel := Rectangle {
@@ -631,7 +639,7 @@ export component AppWindow inherits Window {
                     width: 0px;
 
                     states [
-                        docked-open when root.lyrics-shown && LyricsMode.docked: {
+                        docked-open when root.lyrics-shown && LyricsMode.docked && !Lyrics.fullscreen: {
                             x: shell-row.width - Theme.lyrics-panel-width;
                             width: Theme.lyrics-panel-width;
                             in {
@@ -641,9 +649,19 @@ export component AppWindow inherits Window {
                                 }
                             }
                         }
-                        floating-open when root.lyrics-shown: {
+                        floating-open when root.lyrics-shown && !LyricsMode.docked && !Lyrics.fullscreen: {
                             x: sidebar.width;
                             width: shell-row.width - sidebar.width;
+                            in {
+                                animate x, width {
+                                    duration: root.lyrics-anim-duration;
+                                    easing: root.live-resize ? ease : spring(0.3);
+                                }
+                            }
+                        }
+                        fullscreen-open when root.lyrics-shown && Lyrics.fullscreen: {
+                            x: 0px;
+                            width: shell-row.width;
                             in {
                                 animate x, width {
                                     duration: root.lyrics-anim-duration;
@@ -667,12 +685,18 @@ export component AppWindow inherits Window {
                         width: 100%;
                         height: 100%;
                         docked: LyricsMode.docked;
-                        bottom-inset: root.page-bottom-inset;
+                        expanded: Lyrics.fullscreen;
+                        bottom-inset: Lyrics.fullscreen ? 0px : root.page-bottom-inset;
                         lyrics-dismissed => { root.toggle-lyrics(); }
+                        expanded-toggled => {
+                            Lyrics.fullscreen = !Lyrics.fullscreen;
+                            root.update-lyrics-mode(false);
+                        }
                     }
                 }
 
                 dock := PlayerDock {
+                    visible: !Lyrics.fullscreen;
                     x: pages-host.x + (pages-host.width - self.width) / 2;
                     y: root.video-mode && Player.video-chrome-hidden
                         ? shell-row.height + 40px

@@ -6,20 +6,23 @@ import { LyricLineView } from "lyric-line-view.slint";
 export component LyricsPanel inherits Rectangle {
     in property <length> bottom-inset: 0px;
     in property <bool> docked: false;
+    in property <bool> expanded: false;
     callback lyrics-dismissed();
+    callback expanded-toggled();
 
-    background: Theme.page-bg-raised;
-    border-top-left-radius: Theme.radius-xl;
+    background: root.expanded ? Theme.page-bg : Theme.page-bg-raised;
+    border-top-left-radius: root.expanded || root.docked ? 0px : Theme.radius-xl;
     clip: true;
 
     private property <bool> follow: true;
     private property <length> active-line-y: 0px;
     private property <int> line-count: Lyrics.lines.length;
     private property <bool> panel-visible: Lyrics.visible;
+    private property <length> header-height: root.expanded ? 64px : Theme.control-xl;
 
     function scroll-to-active() {
         let max-scroll = Math.max(0px, lyric-scroll.content-height - lyric-scroll.height);
-        let ideal = root.active-line-y - lyric-scroll.height * 0.2;
+        let ideal = root.active-line-y - lyric-scroll.height * (root.expanded ? 0.38 : 0.2);
         lyric-scroll.content-y = -Math.min(max-scroll, Math.max(0px, ideal));
     }
 
@@ -45,17 +48,22 @@ export component LyricsPanel inherits Rectangle {
 
     init => { root.sync-escape-focus(); }
     changed docked => { root.sync-escape-focus(); }
+    changed expanded => { root.sync-escape-focus(); }
 
     function sync-escape-focus() {
-        if Lyrics.visible && !root.docked {
+        if Lyrics.visible && (!root.docked || root.expanded) {
             escape-scope.focus();
         }
     }
 
     escape-scope := FocusScope {
         key-pressed(event) => {
-            if (Lyrics.visible && !root.docked && event.text == Key.Escape) {
-                root.lyrics-dismissed();
+            if (Lyrics.visible && (!root.docked || root.expanded) && event.text == Key.Escape) {
+                if root.expanded {
+                    root.expanded-toggled();
+                } else {
+                    root.lyrics-dismissed();
+                }
                 accept
             } else {
                 reject
@@ -69,18 +77,51 @@ export component LyricsPanel inherits Rectangle {
 
     VerticalLayout {
         Rectangle {
-            height: Theme.control-xl;
+            height: root.header-height;
+            background: root.expanded ? Theme.panel-bg : Theme.page-bg-raised;
 
-            Text {
-                x: Theme.spacing-lg;
-                width: parent.width - 2 * Theme.spacing-lg;
-                height: 100%;
-                text: Player.title-line;
-                font-size: Theme.small-size;
-                font-weight: Theme.font-weight-semibold;
-                color: Theme.text-tertiary;
-                overflow: elide;
-                vertical-alignment: center;
+            HorizontalLayout {
+                padding-left: root.expanded ? Theme.spacing-xl : Theme.spacing-lg;
+                padding-right: root.expanded ? Theme.spacing-xl : Theme.spacing-lg;
+                spacing: Theme.spacing-md;
+                cross-axis-alignment: center;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: Theme.spacing-xs;
+
+                    if root.expanded: Text {
+                        text: @tr("NOW PLAYING");
+                        font-size: Theme.caption-size;
+                        font-weight: Theme.font-weight-bold;
+                        color: Theme.accent-bright;
+                        letter-spacing: 1px;
+                        overflow: elide;
+                    }
+
+                    Text {
+                        text: Player.title-line;
+                        font-size: root.expanded ? Theme.body-size : Theme.small-size;
+                        font-weight: Theme.font-weight-semibold;
+                        color: root.expanded ? Theme.text-primary : Theme.text-tertiary;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                }
+
+                ActionButton {
+                    label: root.expanded ? @tr("Exit expanded lyrics") : @tr("Expand lyrics");
+                    icon-commands: Icons.expand;
+                    icon-viewbox: 640;
+                    is-active: root.expanded;
+                    clicked => { root.expanded-toggled(); }
+                }
+
+                ActionButton {
+                    label: @tr("Hide lyrics");
+                    clicked => { root.lyrics-dismissed(); }
+                }
             }
         }
 
@@ -98,10 +139,12 @@ export component LyricsPanel inherits Rectangle {
                 y: 0;
                 width: parent.width;
                 height: self.preferred-height;
-                padding-top: Theme.spacing-xl;
-                padding-bottom: root.bottom-inset;
+                padding-top: root.expanded ? Theme.spacing-xl : Theme.spacing-lg;
+                padding-bottom: root.bottom-inset + (root.expanded ? Theme.spacing-xl : 0px);
+                spacing: root.expanded ? Theme.spacing-md : 0px;
 
                 for line[i] in Lyrics.lines: LyricLineView {
+                    expanded: root.expanded;
                     time-ms: line.time-ms;
                     lyric-text: line.text;
                     is-gap: line.is-gap;
