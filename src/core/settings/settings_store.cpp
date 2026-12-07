@@ -219,6 +219,14 @@ void SettingsStore::load()
     settings_.hardware_acceleration = tidal::json::integer(root, "hardware_acceleration", 1) != 0;
 
     settings_.show_track_analysis = tidal::json::boolean(root, "show_track_analysis");
+
+    // Missing keys fall back to the defaults, so pre-existing settings files
+    // load unchanged and simply gain the new behaviour.
+    settings_.rich_presence =
+        tidal::json::integer(root, "rich_presence", settings_.rich_presence ? 1 : 0) != 0;
+    settings_.discord_asset_badge =
+        tidal::json::integer(root, "discord_asset_badge", settings_.discord_asset_badge ? 1 : 0) != 0;
+
     settings_.alphanumeric_keys = tidal::json::boolean(root, "alphanumeric_keys");
 
     settings_.language = k_languages[language_index(tidal::json::str(root, "language"))].id;
@@ -274,6 +282,8 @@ void SettingsStore::save() const
         w.kv("bit_perfect", settings_.bit_perfect ? 1 : 0);
         w.kv("bit_perfect_strict", settings_.bit_perfect_strict ? 1 : 0);
         w.kv("hardware_acceleration", settings_.hardware_acceleration ? 1 : 0);
+        w.kv("rich_presence", settings_.rich_presence ? 1 : 0);
+        w.kv("discord_asset_badge", settings_.discord_asset_badge ? 1 : 0);
         if (settings_.window_geometry_valid()) {
             w.kv("window_x", settings_.window_x);
             w.kv("window_y", settings_.window_y);
@@ -405,6 +415,22 @@ void SettingsStore::set_show_track_analysis(bool enabled)
     if (enabled == settings_.show_track_analysis)
         return;
     settings_.show_track_analysis = enabled;
+    save();
+}
+
+void SettingsStore::set_rich_presence(bool enabled)
+{
+    if (enabled == settings_.rich_presence)
+        return;
+    settings_.rich_presence = enabled;
+    save();
+}
+
+void SettingsStore::set_discord_asset_badge(bool enabled)
+{
+    if (enabled == settings_.discord_asset_badge)
+        return;
+    settings_.discord_asset_badge = enabled;
     save();
 }
 

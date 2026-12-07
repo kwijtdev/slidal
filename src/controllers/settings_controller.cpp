@@ -231,6 +231,19 @@ void SettingsController::set_hardware_acceleration(bool enabled)
     window_->global<SettingsView>().set_hardware_acceleration(settings_.get().hardware_acceleration);
 }
 
+void SettingsController::set_rich_presence(bool enabled)
+{
+    settings_.set_rich_presence(enabled);
+    // PresenceController owns the socket; it reads the stored setting on its tick.
+    window_->global<SettingsView>().set_rich_presence(enabled);
+}
+
+void SettingsController::set_discord_asset_badge(bool enabled)
+{
+    settings_.set_discord_asset_badge(enabled);
+    window_->global<SettingsView>().set_discord_asset_badge(enabled);
+}
+
 void SettingsController::set_launch_at_login(bool enabled)
 {
 #ifdef __linux__
@@ -311,6 +324,8 @@ void SettingsController::publish()
         settings_.get().normalization_target);
     window_->global<SettingsView>().set_autoplay(settings_.get().autoplay);
     window_->global<SettingsView>().set_hardware_acceleration(settings_.get().hardware_acceleration);
+    window_->global<SettingsView>().set_rich_presence(settings_.get().rich_presence);
+    window_->global<SettingsView>().set_discord_asset_badge(settings_.get().discord_asset_badge);
     window_->global<SettingsView>().set_launch_at_login(autostart::enabled());
 }
 

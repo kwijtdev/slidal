@@ -12,6 +12,7 @@
 #include "controllers/lyrics_controller.h"
 #include "controllers/personal_mixes_loader.h"
 #include "controllers/player_controller.h"
+#include "controllers/presence_controller.h"
 #include "controllers/playlist_controller.h"
 #include "controllers/radio_controller.h"
 #include "controllers/credits_controller.h"
@@ -110,6 +111,7 @@ class AppWindowController
     RadioController radio_;
     CreditsController credits_;
     LyricsController lyrics_;
+    PresenceController presence_;
     PersonalMixesLoader mixes_;
     FeedController<HomeView> home_;
     FeedController<ExploreView> explore_;

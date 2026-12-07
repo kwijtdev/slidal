@@ -53,10 +53,13 @@ add_executable(slidal WIN32
     src/core/audio/audio_engine.cpp
     src/core/audio/audio_output.cpp
     src/core/image/image_store.cpp
+    src/core/presence/discord_ipc_frame.cpp
+    src/core/presence/rich_presence.cpp
     src/controllers/cover_loader.cpp
     src/controllers/card_rows.cpp
     src/controllers/dynamic_feed_loader.cpp
     src/controllers/personal_mixes_loader.cpp
+    src/controllers/presence_controller.cpp
     src/controllers/library_controller.cpp
     src/controllers/library_pages_controller.cpp
     src/controllers/album_controller.cpp
@@ -113,14 +116,14 @@ target_link_libraries(slidal PRIVATE Slint::Slint saucer::saucer ap4 cpr::cpr ad
 if (WIN32)
     add_custom_command(TARGET slidal POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:slint_cpp-shared>" "$<TARGET_FILE_DIR:slidal>")
     target_include_directories(slidal PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows")
-    target_sources(slidal PRIVATE platform/windows/slidal.rc src/core/autostart_win.cpp src/core/clipboard_win.cpp src/core/app_paths_win.cpp src/core/text_collation_win.cpp src/core/file_picker_win.cpp src/core/webview_runtime_win.cpp src/core/media/media_controls_win.cpp src/core/power/power_monitor_win.cpp src/core/audio/default_device_monitor_win.cpp src/core/video/video_engine_win.cpp src/core/video/frame_swizzle.cpp src/core/single_instance_win.cpp)
+    target_sources(slidal PRIVATE platform/windows/slidal.rc src/core/autostart_win.cpp src/core/clipboard_win.cpp src/core/app_paths_win.cpp src/core/text_collation_win.cpp src/core/file_picker_win.cpp src/core/webview_runtime_win.cpp src/core/media/media_controls_win.cpp src/core/power/power_monitor_win.cpp src/core/audio/default_device_monitor_win.cpp src/core/video/video_engine_win.cpp src/core/video/frame_swizzle.cpp src/core/single_instance_win.cpp src/core/presence/discord_ipc_win.cpp)
     target_link_libraries(slidal PRIVATE comctl32 dwmapi shell32 advapi32 windowsapp powrprof gdi32 user32 ole32 mfplat mfuuid d3d11 dxgi)
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     corrosion_import_crate(MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/crates/clipboard_bridge/Cargo.toml" LOCKED)
     target_sources(slidal PRIVATE src/core/autostart_linux.cpp src/core/clipboard_linux.cpp src/core/app_paths_linux.cpp src/core/text_collation_linux.cpp src/core/webview_runtime_linux.cpp src/core/single_instance_linux.cpp
         src/core/power/power_monitor_linux.cpp src/core/audio/default_device_monitor_linux.cpp
         src/core/video/video_engine_linux.cpp src/core/file_picker_linux.cpp src/core/portal_request.cpp
-        src/core/media/media_controls_linux.cpp)
+        src/core/media/media_controls_linux.cpp src/core/presence/discord_ipc_linux.cpp)
     target_link_libraries(slidal PRIVATE slidal_clipboard_bridge PkgConfig::SLIDAL_GLIB PkgConfig::SLIDAL_GIO PkgConfig::SLIDAL_WEBVIEW)
     if (SLIDAL_PULSE_FOUND)
         target_compile_definitions(slidal PRIVATE SLIDAL_HAVE_PULSE)

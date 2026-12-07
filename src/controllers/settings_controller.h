@@ -29,6 +29,8 @@ class SettingsController
     void set_normalization_target(float target);
     void set_autoplay(bool enabled);
     void set_hardware_acceleration(bool enabled);
+    void set_rich_presence(bool enabled);
+    void set_discord_asset_badge(bool enabled);
     void set_launch_at_login(bool enabled);
     void set_theme_kind(ThemeKind kind);
     bool set_language(int index);

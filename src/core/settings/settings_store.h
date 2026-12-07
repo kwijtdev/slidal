@@ -48,6 +48,10 @@ struct Settings {
     bool autoplay{true};
     bool hardware_acceleration{true};
     bool show_track_analysis{false};
+    // Discord Rich Presence. The optional badge only resolves on applications
+    // that uploaded an Art Asset named "slidal", so it is opt-in.
+    bool rich_presence{true};
+    bool discord_asset_badge{false};
     bool alphanumeric_keys{false};
     std::string language{"en"};
     std::string audio_output;
@@ -78,6 +82,8 @@ class SettingsStore
     void set_audio_output(std::string_view output);
     void set_hardware_acceleration(bool enabled);
     void set_show_track_analysis(bool enabled);
+    void set_rich_presence(bool enabled);
+    void set_discord_asset_badge(bool enabled);
     void set_alphanumeric_keys(bool enabled);
     void set_window_maximized(bool maximized);
     void set_window_geometry(int x, int y, int width, int height);

@@ -1,0 +1,8 @@
+// Exported from the AppWindow so the native presence controller can flip it.
+
+export global PresenceView {
+    // True while the local Discord client is reachable over its IPC socket.
+    in property <bool> discord-connected: false;
+    // Discord requires an application id for card branding; empty hides the row.
+    in property <bool> discord-available: true;
+}

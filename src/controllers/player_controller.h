@@ -53,6 +53,7 @@ class PlayerController
     void set_position_sink(std::function<void(std::int64_t)> sink);
     void set_track_sink(std::function<void(int)> sink);
     void set_video_page_sink(std::function<void(const std::string &)> sink);
+    void set_presence_sink(std::function<void()> sink);
     void apply_quality_change();
     void apply_normalization_change(float target_lufs);
     void sign_out_reset();
@@ -144,6 +145,7 @@ class PlayerController
     slint::Timer progress_timer_;
     slint::Timer video_frame_timer_;
     slint::Timer settings_timer_;
+    slint::Timer presence_timer_;
 
     // ponytail: all playback state is session-only PODs; JSON snapshot for
     // resume-after-restart when wanted.
@@ -166,6 +168,7 @@ class PlayerController
     std::function<void(std::int64_t)> position_sink_;
     std::function<void(int)> track_sink_;
     std::function<void(const std::string &)> video_page_sink_;
+    std::function<void()> presence_sink_;
     std::unique_ptr<media::MediaControls> media_controls_;
     std::unique_ptr<power::PowerMonitor> power_monitor_;
     std::unique_ptr<audio::DefaultDeviceMonitor> default_device_monitor_;

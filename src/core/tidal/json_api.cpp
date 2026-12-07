@@ -136,6 +136,41 @@ std::string cover_url(const std::vector<ArtworkFile> &files, int size)
     return first ? first->href : std::string{};
 }
 
+// TIDAL artwork URLs embed the rendered size (".../abc/1280x1280.jpg"), so a
+// higher variant is a pure string swap: this gives Discord a crisp card without
+// another API round trip.
+std::string upscale_cover_url(std::string_view url, int size)
+{
+    if (size <= 0)
+        return std::string{url};
+
+    const auto sizeToken = [](std::string_view value) {
+        const std::size_t x = value.find("x");
+        if (x == std::string_view::npos || x == 0)
+            return false;
+        for (std::size_t index = 0; index < value.size(); ++index)
+            if (index != x && (value[index] < '0' || value[index] > '9'))
+                return false;
+        return true;
+    };
+
+    const std::size_t query = url.find('?');
+    const std::string_view path = url.substr(0, query);
+    const std::size_t dot = path.rfind('.');
+    if (dot == std::string_view::npos)
+        return std::string{url};
+    const std::size_t slash = path.rfind('/', dot);
+    if (slash == std::string_view::npos || !sizeToken(path.substr(slash + 1, dot - slash - 1)))
+        return std::string{url};
+
+    const std::string suffix = std::to_string(size) + "x" + std::to_string(size);
+    std::string result{path.substr(0, slash + 1)};
+    result += suffix;
+    result.append(path.substr(dot));
+    if (query != std::string_view::npos)
+        result.append(url.substr(query));
+    return result;
+}
 int iso_duration_seconds(std::string_view iso)
 {
     if (iso.size() < 2 || iso[0] != 'P' || iso[1] != 'T')

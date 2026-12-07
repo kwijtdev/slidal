@@ -34,4 +34,10 @@ export global SettingsView {
     in property <bool> launch-at-login-pending: false;
     in property <bool> launch-at-login-failed: false;
     callback launch-at-login-changed(bool);
+
+    // Discord Rich Presence
+    in-out property <bool> rich-presence: true;
+    in-out property <bool> discord-asset-badge: false;
+    callback rich-presence-changed(bool);
+    callback discord-asset-badge-changed(bool);
 }

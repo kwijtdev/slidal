@@ -487,6 +487,11 @@ PlayerController::PlayerController(tidal::TidalClient &client, tidal::FavoritesS
 
     progress_timer_.start(slint::TimerMode::Repeated, std::chrono::milliseconds(250),
                           [this] { tick(); });
+
+    // Rich Presence only needs ~1 Hz, and seeking is already throttled inside the
+    // client, so a second timer keeps the 250 ms tick free of pipe I/O.
+    presence_timer_.start(slint::TimerMode::Repeated, std::chrono::milliseconds(1000),
+                          [this] { if (presence_sink_) presence_sink_(); });
 }
 
 PlayerController::~PlayerController()
@@ -1677,6 +1682,11 @@ void PlayerController::set_track_sink(std::function<void(int)> sink)
 void PlayerController::set_video_page_sink(std::function<void(const std::string &)> sink)
 {
     video_page_sink_ = std::move(sink);
+}
+
+void PlayerController::set_presence_sink(std::function<void()> sink)
+{
+    presence_sink_ = std::move(sink);
 }
 
 void PlayerController::notify_video_page(const Track &track)

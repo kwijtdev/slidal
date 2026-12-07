@@ -36,6 +36,7 @@ import {
     SettingsComboBox,
 } from "../components/settings/settings-combo-box.slint";
 import { ThemeGrid } from "../components/settings/theme-grid.slint";
+import { PresenceView } from "../states/presence-view.slint";
 
 export component SettingsSection {
     in property <string> title;
@@ -58,6 +59,9 @@ export component SettingsSection {
 }
 
 export component SettingsPage inherits PageSurface {
+    // 2 = connected, 1 = waiting for the Discord client, 0 = no Discord found.
+    private property <int> presence-state: PresenceView.discord-connected ? 2
+        : (PresenceView.discord-available ? 1 : 0);
     callback equalizer-requested();
     callback audio-output-requested();
     public function focus-audio-output() { audio-output-action.focus(); }
@@ -208,6 +212,73 @@ export component SettingsPage inherits PageSurface {
                             SettingsView.link-last-fm();
                         }
                     }
+                }
+            }
+
+            SettingsSection {
+                title: @tr("Discord Rich Presence");
+
+                SettingsToggle {
+                    title: @tr("Show what you're playing");
+                    description: !SettingsView.rich-presence
+                        ? @tr("Off. Discord will not show the track you are listening to")
+                        : root.presence-state == 2
+                            ? @tr("Connected. Your track, artist, and album appear on your Discord profile")
+                            : root.presence-state == 1
+                                ? @tr("Waiting for Discord. Open Discord to connect")
+                                : @tr("Discord isn't running on this computer");
+                    icon: Icons.share;
+                    icon-viewbox: 640;
+                    checked: SettingsView.rich-presence;
+                    toggled(enabled) => { SettingsView.rich-presence-changed(enabled); }
+                }
+
+                // Connection status chip: calm when connected, waiting otherwise.
+                if SettingsView.rich-presence: Rectangle {
+                    height: Theme.control-lg;
+                    border-radius: self.height / 2;
+                    border-width: 1px;
+                    border-color: root.presence-state == 2 ? Theme.accent.with-alpha(0.45) : Theme.border-subtle;
+                    background: root.presence-state == 2
+                        ? Theme.accent.with-alpha(0.12)
+                        : Theme.page-bg-raised;
+
+                    HorizontalLayout {
+                        padding-left: Theme.spacing-md;
+                        padding-right: Theme.spacing-md;
+                        spacing: Theme.spacing-sm;
+                        cross-axis-alignment: center;
+
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: root.presence-state == 2 ? Theme.accent-bright : Theme.text-tertiary;
+                        }
+
+                        Text {
+                            text: root.presence-state == 2 ? @tr("Discord connected")
+                                : root.presence-state == 1 ? @tr("Waiting for Discord")
+                                : @tr("Discord not detected");
+                            font-size: Theme.small-size;
+                            font-weight: Theme.font-weight-semibold;
+                            color: root.presence-state == 2 ? Theme.accent-bright : Theme.text-tertiary;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                // The card's small badge is an uploaded Art Asset, not artwork
+                // from a URL: it only appears when the Discord application owns an
+                // asset named exactly "slidal". Sending the key without it makes
+                // Discord drop the whole assets block, so it is opt-in.
+                SettingsToggle {
+                    title: @tr("Show the Slidal badge");
+                    description: @tr("Only works if your Discord application has an Art Asset named \"slidal\"");
+                    icon: Icons.share;
+                    icon-viewbox: 640;
+                    checked: SettingsView.discord-asset-badge;
+                    toggled(enabled) => { SettingsView.discord-asset-badge-changed(enabled); }
                 }
             }
 

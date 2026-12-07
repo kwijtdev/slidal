@@ -306,6 +306,7 @@ AppWindowController::AppWindowController(slint::ComponentHandle<AppWindow> windo
       radio_(client_, favorites_, covers_, window_),
       credits_(client_, window_),
       lyrics_(client_, window_),
+      presence_(window_, settings_store_),
       mixes_(client_, covers_),
       home_(client_, covers_, window_, "HOME_STATIC", NavPage::Music),
       explore_(client_, covers_, window_, "HOME_FREE", NavPage::Music),
@@ -333,6 +334,7 @@ AppWindowController::AppWindowController(slint::ComponentHandle<AppWindow> windo
     player_.set_track_sink([this](int track_id) { lyrics_.on_track_changed(track_id); });
     player_.set_video_page_sink(
         [this](const std::string &id) { open_entry({NavEntry::Video, id}, true); });
+    player_.set_presence_sink([this] { presence_.tick(); });
 
     tokens_.set_on_keychain_error(
         [this](tidal::KeychainError error) {
@@ -707,6 +709,12 @@ AppWindowController::AppWindowController(slint::ComponentHandle<AppWindow> windo
 
     window_->global<SettingsView>().on_hardware_acceleration_changed(
         [this](bool enabled) { settings_.set_hardware_acceleration(enabled); });
+
+    window_->global<SettingsView>().on_rich_presence_changed(
+        [this](bool enabled) { presence_.set_rich_presence_enabled(enabled); });
+
+    window_->global<SettingsView>().on_discord_asset_badge_changed(
+        [this](bool enabled) { settings_.set_discord_asset_badge(enabled); });
 
     window_->global<SettingsView>().on_launch_at_login_changed(
         [this](bool enabled) { settings_.set_launch_at_login(enabled); });
@@ -1112,6 +1120,7 @@ void AppWindowController::sign_out()
     tokens_.clear();
     favorites_.clear();
     player_.sign_out_reset();
+    presence_.sign_out_reset();
     library_.clear();
     library_pages_.clear();
     radio_.clear();

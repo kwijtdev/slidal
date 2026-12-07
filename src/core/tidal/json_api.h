@@ -39,6 +39,9 @@ struct ArtworkFile {
 
 [[nodiscard]] std::string cover_url(const std::vector<ArtworkFile> &files, int size);
 
+// Rewrites the embedded "WxH" segment of a TIDAL artwork URL to a larger size.
+[[nodiscard]] std::string upscale_cover_url(std::string_view url, int size);
+
 [[nodiscard]] int iso_duration_seconds(std::string_view iso);
 
 [[nodiscard]] std::int64_t iso_timestamp_seconds(std::string_view iso);
